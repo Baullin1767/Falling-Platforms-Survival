@@ -101,6 +101,7 @@ namespace FallingPlatformsSurvival
             UpdateTimer(elapsedTime);
             controlsText.text = "Touch: Left / Right / Jump    Keyboard/Gamepad: A/D or arrows, Space / South Button";
             gameOverPanel.SetActive(false);
+            if (pausePanel != null) pausePanel.SetActive(false);
             SetTouchControlsActive(true);
 
             if (EventSystem.current != null)

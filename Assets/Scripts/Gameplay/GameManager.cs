@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using System.Collections;
+using FallingPlatformsSurvival.Platform;
 
 namespace FallingPlatformsSurvival
 {
@@ -27,7 +29,6 @@ namespace FallingPlatformsSurvival
 
         private void Awake()
         {
-            Time.timeScale = 1f;
             ValidateConfiguration();
         }
 
@@ -44,10 +45,12 @@ namespace FallingPlatformsSurvival
         private void OnDisable()
         {
             submitAction?.Disable();
+            PlatformServices.Lifecycle.GameplayActive = false;
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
+            while (!PlatformServices.CanStart) yield return null;
             RestartRun();
         }
 
@@ -68,6 +71,7 @@ namespace FallingPlatformsSurvival
 
         public void RestartRun()
         {
+            if (Application.isPlaying && (!PlatformServices.CanStart || PlatformServices.Requests.IsBusy)) return;
             ValidateConfiguration();
             EnsurePlayerInstance();
 
@@ -91,12 +95,9 @@ namespace FallingPlatformsSurvival
             uiManager.ShowGameplay(elapsedSurvivalTime);
 
             runState = GameRunState.Playing;
-            _infiniteVerticalBackground.ResetBG();
-
-            if (Time.timeScale <= 0)
-            {
-                Resume();
-            }
+            _infiniteVerticalBackground?.ResetBG();
+            PlatformServices.Lifecycle.Set(PauseReason.Manual, false);
+            PlatformServices.Lifecycle.GameplayActive = true;
         }
 
         public void HandlePlayerDeath()
@@ -107,6 +108,9 @@ namespace FallingPlatformsSurvival
             }
 
             runState = GameRunState.GameOver;
+            PlatformServices.Lifecycle.GameplayActive = false;
+            var milliseconds = (int)System.Math.Min(int.MaxValue, System.Math.Max(0d, elapsedSurvivalTime * 1000d));
+            PlatformServices.Profile.RecordBest(milliseconds);
             playerController.HandleDeath();
             platformManager.SetSimulationActive(false);
             uiManager.ShowGameOver(elapsedSurvivalTime);
@@ -178,18 +182,22 @@ namespace FallingPlatformsSurvival
 
         public void GoMainMenu()
         {
+            if (PlatformServices.Requests.IsBusy) return;
+            PlatformServices.Lifecycle.GameplayActive = false;
+            PlatformServices.Lifecycle.Set(PauseReason.Manual, false);
             SceneManager.LoadScene("MainMenuScene");
         }
 
         public void Pause()
         {
-            Time.timeScale = 0f;
+            if (PlatformServices.Requests.IsBusy || runState != GameRunState.Playing) return;
+            PlatformServices.Lifecycle.Set(PauseReason.Manual, true);
             uiManager.ShowPause();
         }
 
         public void Resume()
         {
-            Time.timeScale = 1f;
+            PlatformServices.Lifecycle.Set(PauseReason.Manual, false);
             uiManager.HidePause();
         }
     }

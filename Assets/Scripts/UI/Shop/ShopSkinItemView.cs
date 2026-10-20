@@ -48,6 +48,8 @@ namespace UIModule.UI.Shop
             }
         }
 
+        public void SetInteractable(bool value) { if (button != null) button.interactable = value; }
+
         private void OnDestroy()
         {
             if (button != null)

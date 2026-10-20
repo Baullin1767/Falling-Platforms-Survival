@@ -3,6 +3,7 @@ using UIModule.UI.Windows;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using FallingPlatformsSurvival.Platform;
 
 namespace UIModule.UI.MainMenu
 {
@@ -28,6 +29,7 @@ namespace UIModule.UI.MainMenu
 
         private void OnStartPressed()
         {
+            if (!PlatformServices.CanStart) return;
             if (string.IsNullOrWhiteSpace(gameplaySceneName))
             {
                 Debug.LogWarning("Gameplay scene name is not configured.");
@@ -35,6 +37,11 @@ namespace UIModule.UI.MainMenu
             }
 
             SceneManager.LoadScene(gameplaySceneName);
+        }
+
+        private void Update()
+        {
+            if (startGameButton != null) startGameButton.interactable = PlatformServices.CanStart;
         }
 
         private void OnPrivacyPolicyPressed()

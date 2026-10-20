@@ -5,6 +5,7 @@ using UIModule.UI.Services;
 using UIModule.UI.Shop;
 using UnityEngine;
 using UnityEngine.UI;
+using FallingPlatformsSurvival.Platform;
 
 namespace UIModule.UI.Windows
 {
@@ -23,7 +24,8 @@ namespace UIModule.UI.Windows
         public override void Initialize(WindowsManager windowsManager)
         {
             base.Initialize(windowsManager);
-            skinService = new SkinService(skinDatabase, new PlayerPrefsSaveService());
+            skinService = new SkinService(skinDatabase, PlatformServices.Profile);
+            PlatformServices.Profile.Changed += OnProfileChanged;
             skinService.Initialize();
             BuildList();
             RefreshSelection();
@@ -33,7 +35,7 @@ namespace UIModule.UI.Windows
         {
             base.Show();
 
-            skinService ??= new SkinService(skinDatabase, new PlayerPrefsSaveService());
+            skinService ??= new SkinService(skinDatabase, PlatformServices.Profile);
             skinService.Initialize();
             BuildList();
             RefreshSelection();
@@ -61,6 +63,7 @@ namespace UIModule.UI.Windows
             {
                 var item = Instantiate(itemPrefab, contentRoot);
                 item.Bind(skins[i], i, i == skinService.GetCurrentSkinIndex(), HandleSkinSelected);
+                item.SetInteractable(PlatformServices.Profile.CanWrite && skinService.IsUnlocked(i));
                 spawnedItems.Add(item);
             }
         }
@@ -69,6 +72,19 @@ namespace UIModule.UI.Windows
         {
             skinService.SetCurrentSkinIndex(index);
             RefreshSelection();
+        }
+
+        private void OnProfileChanged()
+        {
+            skinService?.Initialize();
+            BuildList();
+            RefreshSelection();
+        }
+
+        protected override void OnDestroy()
+        {
+            PlatformServices.Profile.Changed -= OnProfileChanged;
+            base.OnDestroy();
         }
 
         private void RefreshSelection()
@@ -94,8 +110,12 @@ namespace UIModule.UI.Windows
 
             if (emptyStateLabel != null)
             {
-                emptyStateLabel.gameObject.SetActive(!hasSkin);
-                emptyStateLabel.text = "Add skins to SkinDatabaseSO to populate this shop.";
+                var state = PlatformServices.Profile.State;
+                emptyStateLabel.gameObject.SetActive(!hasSkin || state != ProfileState.Ready);
+                emptyStateLabel.text = state == ProfileState.Loading ? "Loading progress..."
+                    : state == ProfileState.Offline ? "Progress unavailable. Playing without saving."
+                    : state == ProfileState.UnsupportedSchema ? "Progress requires a newer game version."
+                    : "No skins available.";
             }
 
             var currentIndex = skinService.GetCurrentSkinIndex();

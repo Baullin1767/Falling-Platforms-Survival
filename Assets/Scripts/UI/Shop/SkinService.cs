@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UIModule.Data.ScriptableObjects;
 using UIModule.UI.Services;
+using FallingPlatformsSurvival.Platform;
 
 namespace UIModule.UI.Shop
 {
@@ -10,6 +11,7 @@ namespace UIModule.UI.Shop
 
         private readonly SkinDatabaseSO database;
         private readonly ISaveService saveService;
+        private readonly IProfileService profile;
 
         private int currentSkinIndex = -1;
 
@@ -19,8 +21,24 @@ namespace UIModule.UI.Shop
             saveService = persistence;
         }
 
+        public SkinService(SkinDatabaseSO skinDatabase, IProfileService persistence)
+        {
+            database = skinDatabase;
+            profile = persistence;
+        }
+
         public void Initialize()
         {
+            if (profile != null)
+            {
+                var skins = GetAllSkins();
+                currentSkinIndex = -1;
+                var selectedId = profile.Snapshot.selectedSkinId;
+                for (int i = 0; i < skins.Count; i++)
+                    if (skins[i] != null && skins[i].id == selectedId && IsUnlocked(i)) currentSkinIndex = i;
+                if (currentSkinIndex < 0) currentSkinIndex = ResolveValidatedIndex(-1);
+                return;
+            }
             currentSkinIndex = ResolveValidatedIndex(saveService.GetInt(SelectedSkinIndexKey, 0));
 
             if (HasAnySkins())
@@ -36,6 +54,12 @@ namespace UIModule.UI.Shop
 
         public void SetCurrentSkinIndex(int index)
         {
+            if (profile != null)
+            {
+                if (IsUnlocked(index) && profile.SelectSkin(GetAllSkins()[index].id, GetAllSkins()[index].unlocked))
+                    currentSkinIndex = index;
+                return;
+            }
             currentSkinIndex = ResolveValidatedIndex(index);
 
             if (HasAnySkins())
@@ -77,12 +101,20 @@ namespace UIModule.UI.Shop
                 return -1;
             }
 
-            if (index < 0 || index >= skins.Count)
+            if (!IsUnlocked(index))
             {
-                return 0;
+                for (int i = 0; i < skins.Count; i++) if (IsUnlocked(i)) return i;
+                return -1;
             }
 
             return index;
+        }
+
+        public bool IsUnlocked(int index)
+        {
+            var skins = GetAllSkins();
+            if (index < 0 || index >= skins.Count || skins[index] == null || string.IsNullOrEmpty(skins[index].id)) return false;
+            return skins[index].unlocked || (profile != null && profile.Owns(skins[index].id));
         }
 
         private void SaveCurrentIndex()
