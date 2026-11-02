@@ -10,5 +10,7 @@ namespace UIModule.UI.Shop
         public string displayName;
         public Sprite skinSprite;
         public bool unlocked = true;
+        public string productId;
+        public Color tint = Color.white;
     }
 }

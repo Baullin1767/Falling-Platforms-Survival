@@ -59,7 +59,7 @@ namespace FallingPlatformsSurvival
 
         private void Update()
         {
-            if (player == null)
+            if (player == null || !SimulationActive || FallingPlatformsSurvival.Platform.PlatformServices.Lifecycle.IsPaused)
             {
                 return;
             }
@@ -109,6 +109,86 @@ namespace FallingPlatformsSurvival
             {
                 activePlatforms[i].SetSimulationEnabled(isActive);
             }
+        }
+
+        public bool TryPlanRevive(float cameraY, float deathTop, out RevivePlacement plan)
+        {
+            plan = new RevivePlacement();
+            if (player == null || SimulationActive) return false;
+            // Prefer a stable ordinary platform still present in this world.
+            float bestDistance = float.MaxValue;
+            foreach (var platform in activePlatforms)
+            {
+                if (!platform.IsSafeReviveSupport) continue;
+                var bounds = platform.WorldBounds;
+                if (bounds.max.y < deathTop + 1 || bounds.size.x < player.CollisionSize.x + .5f) continue;
+                float distance = Mathf.Abs(bounds.max.y - (cameraY - 2.4f));
+                if (distance >= bestDistance) continue;
+                bestDistance = distance; plan.Support = platform;
+            }
+            if (plan.Support == null)
+            {
+                plan.Support = AddRescuePlatform(Mathf.Max(deathTop + 1.5f, cameraY - 2.4f), 0, plan);
+                if (plan.Support == null) { CancelRevivePlan(plan); return false; }
+            }
+            var supportBounds = plan.Support.WorldBounds;
+            plan.PlayerPosition = new Vector2(supportBounds.center.x - player.CollisionOffset.x,
+                supportBounds.max.y + player.CollisionSize.y * .5f - player.CollisionOffset.y + .015f);
+            // Provide a bounded, reachable route back into the existing generator.
+            var current = plan.Support;
+            float step = Mathf.Min(2.35f, player.SafeJumpHeight * .7f);
+            if (step < .8f) { CancelRevivePlan(plan); return false; }
+            for (int i = 0; i < 32; i++)
+            {
+                var bounds = current.WorldBounds;
+                foreach (var other in activePlatforms)
+                {
+                    if (other == current || plan.Added.Contains(other) || !other.IsSafeReviveSupport) continue;
+                    var next = other.WorldBounds;
+                    float dy = next.max.y - bounds.max.y;
+                    if (dy >= .6f && dy <= player.SafeJumpHeight && Mathf.Abs(next.center.x - bounds.center.x) <= 3.5f)
+                        return true;
+                }
+                // The generator will append from nextSpawnY on the next active frame.
+                if (bounds.max.y >= nextSpawnY - step) return true;
+                current = AddRescuePlatform(bounds.max.y + step, bounds.center.x, plan);
+                if (current == null) { CancelRevivePlan(plan); return false; }
+            }
+            CancelRevivePlan(plan);
+            return false;
+        }
+
+        private PlatformBehaviour AddRescuePlatform(float top, float nearX, RevivePlacement plan)
+        {
+            var collider = platformPrefab.GetComponent<BoxCollider2D>();
+            var scale = new Vector2(3.2f / collider.size.x, .3f / collider.size.y);
+            for (int i = 0; i < 25; i++)
+            {
+                float shift = i == 0 ? 0 : ((i + 1) / 2) * .35f * (i % 2 == 0 ? -1 : 1);
+                float x = Mathf.Clamp(nearX + shift, -horizontalBounds + 1.7f, horizontalBounds - 1.7f);
+                var bounds = new Bounds(new Vector3(x, top - .15f, 0), new Vector3(3.2f, .3f, .1f));
+                bool blocked = false;
+                foreach (var other in activePlatforms)
+                {
+                    if (other.CollapseState == PlatformCollapseState.Vanished) continue;
+                    var expanded = other.WorldBounds; expanded.Expand(new Vector3(.15f, .15f, 0));
+                    if (expanded.Intersects(bounds)) { blocked = true; break; }
+                }
+                if (blocked) continue;
+                var position = (Vector2)bounds.center - Vector2.Scale(collider.offset, scale);
+                var platform = SpawnPlatformAt(position, scale, 1.5f);
+                platform.SetSimulationEnabled(false);
+                plan.Added.Add(platform);
+                return platform;
+            }
+            return null;
+        }
+
+        public void CancelRevivePlan(RevivePlacement plan)
+        {
+            if (plan == null) return;
+            foreach (var platform in plan.Added) RecyclePlatform(platform);
+            plan.Added.Clear();
         }
 
         public IReadOnlyList<PlatformRuntimeState> GetActivePlatformStates(PlatformBehaviour currentPlatform)

@@ -10,7 +10,7 @@ namespace FallingPlatformsSurvival
         [SerializeField] private Sprite[] breakingSprites;
 
         private bool isBreaking;
-        private float breakStartedAt;
+        private float breakElapsed;
 
         private void Awake()
         {
@@ -30,12 +30,15 @@ namespace FallingPlatformsSurvival
 
         private void Update()
         {
-            if (!isBreaking || spriteRenderer == null || breakingSprites == null || breakingSprites.Length == 0)
+            if (!isBreaking || !GetComponent<PlatformBehaviour>().SimulationEnabled
+                || FallingPlatformsSurvival.Platform.PlatformServices.Lifecycle.IsPaused
+                || spriteRenderer == null || breakingSprites == null || breakingSprites.Length == 0)
             {
                 return;
             }
 
-            var normalizedTime = breakDelay > 0f ? Mathf.Clamp01((Time.time - breakStartedAt) / breakDelay) : 1f;
+            breakElapsed += Time.deltaTime;
+            var normalizedTime = breakDelay > 0f ? Mathf.Clamp01(breakElapsed / breakDelay) : 1f;
             var frameIndex = Mathf.Clamp(Mathf.FloorToInt(normalizedTime * breakingSprites.Length), 0, breakingSprites.Length - 1);
             var frame = breakingSprites[frameIndex];
             if (frame != null)
@@ -52,7 +55,7 @@ namespace FallingPlatformsSurvival
             }
 
             isBreaking = true;
-            breakStartedAt = Time.time;
+            breakElapsed = 0f;
 
             if (spriteRenderer != null && breakingSprites != null && breakingSprites.Length > 0 && breakingSprites[0] != null)
             {

@@ -66,7 +66,8 @@ namespace FallingPlatformsSurvival.Tests
 
             Assert.That(platformManagerSerializedObject.FindProperty("platformPrefab").objectReferenceValue, Is.Not.Null);
             Assert.That(snapshot.Count, Is.GreaterThan(0));
-            Assert.That(spawn.y, Is.GreaterThan(-2f));
+            Assert.That(spawn.y, Is.EqualTo(platformManager.StartGroundCollider.bounds.max.y + 1.45f).Within(.001f));
+            Assert.That(spawn.y, Is.GreaterThan(platformManager.StartGroundCollider.bounds.max.y));
             Assert.That(platforms.Length, Is.GreaterThanOrEqualTo(snapshot.Count));
             Assert.That(AssetDatabase.GetAssetPath(platformManagerSerializedObject.FindProperty("platformPrefab").objectReferenceValue), Is.EqualTo(PlatformPrefabPath));
             AssertActivePlatformCollidersDoNotOverlap();
@@ -214,7 +215,9 @@ namespace FallingPlatformsSurvival.Tests
             serializedObject.ApplyModifiedPropertiesWithoutUndo();
 
             platform.Activate(Vector2.zero, Vector2.one, 1.5f, 1f);
-            platformObject.SendMessage("FixedUpdate");
+            typeof(MovingPlatform).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(moving, null);
+            typeof(MovingPlatform).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(moving, null);
+            typeof(MovingPlatform).GetMethod("FixedUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(moving, null);
 
             Assert.That(platformObject.transform.position.x, Is.GreaterThan(0f));
             Assert.That(platform.MovementDelta.x, Is.GreaterThan(0f));
@@ -240,7 +243,9 @@ namespace FallingPlatformsSurvival.Tests
             serializedObject.ApplyModifiedPropertiesWithoutUndo();
 
             platform.Activate(Vector2.zero, Vector2.one, 1.5f, 1f);
-            platformObject.SendMessage("FixedUpdate");
+            typeof(MovingPlatform).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(moving, null);
+            typeof(MovingPlatform).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(moving, null);
+            typeof(MovingPlatform).GetMethod("FixedUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(moving, null);
 
             Assert.That(platformObject.transform.position.x, Is.EqualTo(1.5f).Within(0.001f));
             Assert.That(railObject.transform.position.x, Is.EqualTo(0f).Within(0.001f));

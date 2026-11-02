@@ -49,6 +49,12 @@ namespace FallingPlatformsSurvival
         [SerializeField] private PointerHoldButton moveLeftButton;
         [SerializeField] private PointerHoldButton moveRightButton;
         [SerializeField] private PointerHoldButton jumpButton;
+        [Header("Rewarded Continue")]
+        [SerializeField] private Button continueRewardedButton;
+        [SerializeField] private Text reviveStatusText;
+        [SerializeField] private GameObject reviveCountdownOverlay;
+        [SerializeField] private Text reviveCountdownText;
+        public Button ContinueRewardedButton => continueRewardedButton;
 
         private GameManager gameManager;
         private PlayerController playerController;
@@ -68,11 +74,16 @@ namespace FallingPlatformsSurvival
 
             gameManager = owner;
             playerController = player;
+            if (continueRewardedButton != null)
+            {
+                continueRewardedButton.onClick.RemoveAllListeners();
+                continueRewardedButton.onClick.AddListener(gameManager.RequestRewardedRevive);
+            }
 
             restartButton.onClick.RemoveAllListeners();
-            restartButton.onClick.AddListener(gameManager.RestartRun);
+            restartButton.onClick.AddListener(gameManager.RequestRestartRun);
             restartButtonPause.onClick.RemoveAllListeners();
-            restartButtonPause.onClick.AddListener(gameManager.RestartRun);
+            restartButtonPause.onClick.AddListener(gameManager.RequestRestartRun);
             
             pauseButton.onClick.RemoveAllListeners();
             pauseButton.onClick.AddListener(gameManager.Pause);
@@ -101,6 +112,7 @@ namespace FallingPlatformsSurvival
             UpdateTimer(elapsedTime);
             controlsText.text = "Touch: Left / Right / Jump    Keyboard/Gamepad: A/D or arrows, Space / South Button";
             gameOverPanel.SetActive(false);
+            HideReviveCountdown();
             if (pausePanel != null) pausePanel.SetActive(false);
             SetTouchControlsActive(true);
 
@@ -113,7 +125,7 @@ namespace FallingPlatformsSurvival
         public void UpdateTimer(float elapsedTime)
         {
             EnsureConfigured();
-            timerText.text = $"Survival Time  {elapsedTime:0.0}s";
+            timerText.text = "Survival Time  " + FallingPlatformsSurvival.Platform.SurvivalScore.Format(FallingPlatformsSurvival.Platform.SurvivalScore.FromSeconds(elapsedTime));
         }
 
         public void ShowGameOver(float elapsedTime)
@@ -121,10 +133,12 @@ namespace FallingPlatformsSurvival
             EnsureConfigured();
 
             UpdateTimer(elapsedTime);
-            finalTimeText.text = $"Final Time  {elapsedTime:0.0}s";
+            finalTimeText.text = "Final Time  " + FallingPlatformsSurvival.Platform.SurvivalScore.Format(FallingPlatformsSurvival.Platform.SurvivalScore.FromSeconds(elapsedTime));
             restartHintText.text = ToxicLossPhrases[Random.Range(0, ToxicLossPhrases.Length)];
             SetTouchControlsActive(false);
             gameOverPanel.SetActive(true);
+            if (reviveStatusText != null) reviveStatusText.text = gameManager != null && gameManager.ReviveUsed
+                ? "Продолжение использовано" : "Один раз за забег · Рейтинг учитывает первую жизнь";
 
             if (EventSystem.current != null)
             {
@@ -187,8 +201,42 @@ namespace FallingPlatformsSurvival
 
         public void HidePause()
         {
-            SetTouchControlsActive(true);
+            SetTouchControlsActive(gameManager != null && gameManager.RunState == GameRunState.Playing);
             pausePanel.SetActive(false);
+        }
+
+        public void SetTransitionPending(bool pending)
+        {
+            if (continueRewardedButton != null) continueRewardedButton.interactable = !pending && gameManager != null && gameManager.CanRequestRevive;
+            restartButton.interactable = !pending;
+            mainMenuButton.interactable = !pending;
+            if (restartButtonPause != null) restartButtonPause.interactable = !pending;
+            if (mainMenuButtonPause != null) mainMenuButtonPause.interactable = !pending;
+            if (pauseButton != null) pauseButton.interactable = !pending;
+            if (resumeButton != null) resumeButton.interactable = !pending;
+            if (pending) SetTouchControlsActive(false);
+        }
+        private void Update()
+        {
+            if (continueRewardedButton != null && gameManager != null)
+                continueRewardedButton.interactable = gameManager.CanRequestRevive;
+        }
+        public void SetReviveStatus(string status)
+        {
+            if (reviveStatusText != null) reviveStatusText.text = status;
+        }
+        public void ShowReviveCountdown(int seconds)
+        {
+            gameOverPanel.SetActive(false);
+            if (pausePanel != null) pausePanel.SetActive(false);
+            SetTouchControlsActive(false);
+            if (reviveCountdownOverlay != null) reviveCountdownOverlay.SetActive(true);
+            if (reviveCountdownText != null) reviveCountdownText.text = "Продолжение через\n" + Mathf.Max(1, seconds);
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        }
+        public void HideReviveCountdown()
+        {
+            if (reviveCountdownOverlay != null) reviveCountdownOverlay.SetActive(false);
         }
     }
 }

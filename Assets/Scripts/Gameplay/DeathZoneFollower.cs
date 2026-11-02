@@ -13,6 +13,7 @@ namespace FallingPlatformsSurvival
         private bool initialized;
 
         public Transform FollowTarget { get; private set; }
+        public float Top => transform.position.y + zoneSize.y * .5f;
 
         private void Awake()
         {

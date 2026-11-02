@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47091b9108914687afdb602769558157, type: 3}
+  m_Name: PlatformIntegration
+  m_EditorClassIdentifier:
+  interstitialEnabled: 1
+  interstitialInterval: 60
+  firstInterstitialDelay: 60
+  rewardedEnabled: 1
+  leaderboardName: survival_time_ms
+  skinDatabase: {fileID: 11400000, guid: 7f585fe80eccb324990545fef258e29c, type: 2}

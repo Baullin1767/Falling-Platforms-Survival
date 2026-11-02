@@ -1,3 +1,3 @@
-﻿Build path: D:/Unity/_Projects/Falling-Platforms-Survival/Builds/YGFoundation-WebGL
-Build number: 2
+﻿Build path: D:/Unity/_Projects/Falling-Platforms-Survival/Builds/YGPurchases-WebGL
+Build number: 9
 PluginYG version: 2.007

@@ -142,10 +142,10 @@ TextureImporter:
       name: button restart_0
       rect:
         serializedVersion: 2
-        x: 448
-        y: 201
-        width: 889
-        height: 617
+        x: 256
+        y: 124
+        width: 1178
+        height: 659
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

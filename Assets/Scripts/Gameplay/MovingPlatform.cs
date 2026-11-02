@@ -41,8 +41,9 @@ namespace FallingPlatformsSurvival
 
         private void FixedUpdate()
         {
-            if (platform == null)
+            if (platform == null || !platform.SimulationEnabled || FallingPlatformsSurvival.Platform.PlatformServices.Lifecycle.IsPaused)
             {
+                if (platform != null) platform.SetMovementDelta(Vector2.zero);
                 return;
             }
 

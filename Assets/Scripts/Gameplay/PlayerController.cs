@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using FallingPlatformsSurvival.Platform;
 
 namespace FallingPlatformsSurvival
 {
@@ -46,6 +47,37 @@ namespace FallingPlatformsSurvival
         public bool HasBufferedJump => Time.time - lastJumpPressedTime <= jumpBufferSeconds;
         public bool CanJump => isGrounded || Time.time - lastGroundedTime <= coyoteTimeSeconds;
         public float HorizontalIntent => ResolveHorizontalInput();
+        public Vector2 CollisionSize => Vector2.Scale(boxCollider != null ? boxCollider.size : GetComponent<CapsuleCollider2D>().size, transform.lossyScale);
+        public Vector2 CollisionOffset => Vector2.Scale(boxCollider != null ? boxCollider.offset : GetComponent<CapsuleCollider2D>().offset, transform.lossyScale);
+        public float SafeJumpHeight => jumpForce * jumpForce / (2f * Mathf.Abs(Physics2D.gravity.y * 4f)) * .7f;
+        public void PrepareRevive(Vector2 position, PlatformBehaviour support)
+        {
+            EnsureInitialized();
+            body.simulated = false;
+            transform.SetPositionAndRotation(position, Quaternion.identity);
+            body.position = position;
+            body.linearVelocity = Vector2.zero;
+            body.angularVelocity = 0;
+            keyboardHorizontalInput = 0;
+            ClearTouchMoveInput();
+            lastGroundedTime = lastJumpPressedTime = float.NegativeInfinity;
+            CurrentPlatform = support;
+            isGrounded = true;
+            isAlive = false;
+            // The original Ground remains expired after continuation.
+            hasJumpedFromStartGround = true;
+            if (animator != null) animator.SetBool("Jump", false);
+        }
+        public void CommitRevive()
+        {
+            EnsureInitialized();
+            keyboardHorizontalInput = 0;
+            ClearTouchMoveInput();
+            lastJumpPressedTime = float.NegativeInfinity;
+            lastGroundedTime = Time.time;
+            body.simulated = true;
+            isAlive = true;
+        }
 
         private void Awake()
         {
@@ -77,6 +109,13 @@ namespace FallingPlatformsSurvival
 
         private void Update()
         {
+            if (PlatformServices.Lifecycle.IsPaused)
+            {
+                keyboardHorizontalInput = 0f;
+                ClearTouchMoveInput();
+                lastJumpPressedTime = float.NegativeInfinity;
+                return;
+            }
             if (!isAlive)
             {
                 return;
@@ -101,12 +140,10 @@ namespace FallingPlatformsSurvival
         {
             EnsureInitialized();
 
-            if (!isAlive)
-            {
-                return;
-            }
+            if (PlatformServices.Lifecycle.IsPaused || !isAlive) return;
 
             RefreshGroundState();
+            if (!isAlive) return;
 
             var velocity = body.linearVelocity;
             velocity.x = isGrounded ? 0f : ResolveHorizontalInput() * moveSpeed;
@@ -182,6 +219,7 @@ namespace FallingPlatformsSurvival
         public void SetTouchMoveInput(float direction)
         {
             EnsureInitialized();
+            if (PlatformServices.Lifecycle.IsPaused || !isAlive) return;
 
             var normalizedDirection = Mathf.Sign(direction);
             if (normalizedDirection < 0f)
@@ -223,6 +261,8 @@ namespace FallingPlatformsSurvival
         public void QueueJumpPress()
         {
             EnsureInitialized();
+
+            if (PlatformServices.Lifecycle.IsPaused) return;
 
             if (!isAlive)
             {

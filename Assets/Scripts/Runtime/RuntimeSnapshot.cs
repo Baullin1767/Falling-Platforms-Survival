@@ -7,7 +7,8 @@ namespace FallingPlatformsSurvival
     {
         Waiting,
         Playing,
-        GameOver
+        GameOver,
+        ReviveCountdown
     }
 
     public enum PlatformCollapseMode

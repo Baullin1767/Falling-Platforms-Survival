@@ -13,6 +13,7 @@ namespace FallingPlatformsSurvival
         private bool initialized;
 
         public Transform Target { get; private set; }
+        public bool FollowingEnabled { get; set; } = true;
 
         private void Awake()
         {
@@ -23,7 +24,7 @@ namespace FallingPlatformsSurvival
         {
             EnsureInitialized();
 
-            if (Target == null)
+            if (Target == null || !FollowingEnabled || FallingPlatformsSurvival.Platform.PlatformServices.Lifecycle.IsPaused)
             {
                 return;
             }

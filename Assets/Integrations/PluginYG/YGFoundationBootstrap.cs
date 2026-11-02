@@ -51,6 +51,10 @@ namespace FallingPlatformsSurvival.Integrations
             if (instance != null && instance != this) { Destroy(gameObject); return; }
             instance = this;
             PlatformServices.Authorization = this;
+            gameObject.AddComponent<YGAdsAdapter>();
+            gameObject.AddComponent<YGRewardedAdapter>();
+            gameObject.AddComponent<YGLeaderboardAdapter>();
+            gameObject.AddComponent<YGPurchasesAdapter>();
             loadDeadline = Time.realtimeSinceStartup + 12f;
             PlatformServices.Lifecycle.Set(PauseReason.Loading, true);
             SceneManager.sceneLoaded += OnSceneLoaded;

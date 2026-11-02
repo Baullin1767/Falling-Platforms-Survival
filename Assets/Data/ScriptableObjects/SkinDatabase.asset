@@ -15,17 +15,37 @@ MonoBehaviour:
   skins:
   - id: default
     displayName: Default
-    skinSprite: {fileID: 21300000, guid: 525bf95eaee125043bc748c8bec984e0, type: 3}
+    skinSprite: {fileID: -8616639807164887404, guid: 5c078f64ce1186b46ba82936706be1dc, type: 3}
     unlocked: 1
+    productId:
+    tint: {r: 1, g: 1, b: 1, a: 1}
   - id: red
     displayName: Red
-    skinSprite: {fileID: 21300000, guid: 78802703af035804790c144135309bcf, type: 3}
+    skinSprite: {fileID: -8616639807164887404, guid: 5c078f64ce1186b46ba82936706be1dc, type: 3}
     unlocked: 1
+    productId:
+    tint: {r: 1, g: 0.35, b: 0.35, a: 1}
   - id: blue
     displayName: Blue
-    skinSprite: {fileID: 21300000, guid: 94ad56f2578fb5f4d8b49b11fb6439a8, type: 3}
+    skinSprite: {fileID: -8616639807164887404, guid: 5c078f64ce1186b46ba82936706be1dc, type: 3}
     unlocked: 1
+    productId:
+    tint: {r: 0.35, g: 0.65, b: 1, a: 1}
   - id: neon
     displayName: Neon
-    skinSprite: {fileID: 21300000, guid: d5c1c712818c5534fac9d0f876b1a39f, type: 3}
+    skinSprite: {fileID: -8616639807164887404, guid: 5c078f64ce1186b46ba82936706be1dc, type: 3}
     unlocked: 1
+    productId:
+    tint: {r: 0.4, g: 1, b: 0.55, a: 1}
+  - id: gold
+    displayName: Gold
+    skinSprite: {fileID: -8616639807164887404, guid: 5c078f64ce1186b46ba82936706be1dc, type: 3}
+    unlocked: 0
+    productId: skin_gold
+    tint: {r: 1, g: 0.72, b: 0.16, a: 1}
+  - id: violet
+    displayName: Violet
+    skinSprite: {fileID: -8616639807164887404, guid: 5c078f64ce1186b46ba82936706be1dc, type: 3}
+    unlocked: 0
+    productId: skin_violet
+    tint: {r: 0.7, g: 0.38, b: 1, a: 1}

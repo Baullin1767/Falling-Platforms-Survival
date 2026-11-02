@@ -114,7 +114,11 @@ namespace UIModule.UI.Shop
         {
             var skins = GetAllSkins();
             if (index < 0 || index >= skins.Count || skins[index] == null || string.IsNullOrEmpty(skins[index].id)) return false;
-            return skins[index].unlocked || (profile != null && profile.Owns(skins[index].id));
+            // Duplicate IDs must never make a locked item selectable via a different row.
+            int matches = 0;
+            foreach (var item in skins) if (item != null && item.id == skins[index].id) matches++;
+            if (matches != 1) return false;
+            return skins[index].unlocked || (profile != null && profile.CanWrite && profile.Owns(skins[index].id));
         }
 
         private void SaveCurrentIndex()

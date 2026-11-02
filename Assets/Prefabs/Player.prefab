@@ -35,7 +35,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7137151440466753847
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -92,6 +92,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!95 &1297246256308543032
 Animator:
   serializedVersion: 7
@@ -109,7 +110,7 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage: 
+  m_WarningMessage:
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -126,6 +127,7 @@ GameObject:
   - component: {fileID: 4406486135854746983}
   - component: {fileID: 581946001364874583}
   - component: {fileID: 5979784570027660618}
+  - component: {fileID: 55797769909510442}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -186,7 +188,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 012696c483ab4d44cb78f446bf1b1af2, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: FallingPlatformsSurvival::FallingPlatformsSurvival.PlayerController
   moveSpeed: 8
   jumpForce: 20
@@ -232,3 +234,15 @@ CapsuleCollider2D:
   m_Offset: {x: 0.005105999, y: -0.014705086}
   m_Size: {x: 0.8059726, y: 1.0294107}
   m_Direction: 0
+--- !u!114 &55797769909510442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7013098872063207075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b598e8de647c3ea40993189dbf6da86c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: FallingPlatformsSurvival::FallingPlatformsSurvival.PlayerSkinPresenter

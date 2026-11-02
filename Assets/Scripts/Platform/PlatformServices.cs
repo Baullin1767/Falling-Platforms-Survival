@@ -5,7 +5,7 @@ using UnityEngine;
 namespace FallingPlatformsSurvival.Platform
 {
     public enum ProfileState { Loading, Ready, Offline, UnsupportedSchema }
-    [Flags] public enum PauseReason { None = 0, Manual = 1, Platform = 2, Focus = 4, ExternalRequest = 8, Loading = 16, ApplicationSuspended = 32, NativeFocus = 64 }
+    [Flags] public enum PauseReason { None = 0, Manual = 1, Platform = 2, Focus = 4, ExternalRequest = 8, Loading = 16, ApplicationSuspended = 32, NativeFocus = 64, Revive = 128, AdOverlay = 256 }
 
     [Serializable]
     public sealed class PlayerProfile
@@ -94,7 +94,16 @@ namespace FallingPlatformsSurvival.Platform
             Commit();
             return true;
         }
-        private void Commit() { persist(Clone(profile)); Changed?.Invoke(); }
+        // An entitlement may have reached memory before persistence threw. Recovery must
+        // be able to retry that snapshot even though GrantSkin is already idempotent.
+        public void SaveCurrent() { if (CanWrite) Commit(); }
+        private void Commit()
+        {
+            persist(Clone(profile));
+            if (Changed == null) return;
+            foreach (Action listener in Changed.GetInvocationList())
+                try { listener(); } catch (Exception) { Debug.LogWarning("Profile observer failed; progress remains recoverable."); }
+        }
         private static PlayerProfile Clone(PlayerProfile value) => JsonUtility.FromJson<PlayerProfile>(JsonUtility.ToJson(value));
     }
 
@@ -113,15 +122,31 @@ namespace FallingPlatformsSurvival.Platform
     {
         private readonly GameLifecycle lifecycle;
         private IDisposable current;
+        private int transports;
         public bool IsBusy => current != null;
+        // Separate from navigation: a timed-out call can still open a native window.
+        public bool HasInFlightTransport => transports > 0;
         public ExternalRequestGate(GameLifecycle owner) { lifecycle = owner; }
         public bool TryAcquire(out IDisposable lease)
         {
             lease = null;
-            if (IsBusy || (lifecycle.Reasons & ~PauseReason.Manual) != PauseReason.None) return false;
+            if (IsBusy || HasInFlightTransport || (lifecycle.Reasons & ~PauseReason.Manual) != PauseReason.None) return false;
             lease = current = new Lease(this);
             lifecycle.Set(PauseReason.ExternalRequest, true);
             return true;
+        }
+        // Acquire only after TryAcquire succeeds; retain until a real native terminal.
+        // Disposing the normal request lease does not dispose this independent guard.
+        public IDisposable TrackTransport() { transports++; return new Transport(this); }
+        private sealed class Transport : IDisposable
+        {
+            private ExternalRequestGate owner;
+            public Transport(ExternalRequestGate gate) { owner = gate; }
+            public void Dispose()
+            {
+                if (owner == null) return;
+                owner.transports--; owner = null;
+            }
         }
         private sealed class Lease : IDisposable
         {
@@ -138,8 +163,8 @@ namespace FallingPlatformsSurvival.Platform
     }
 
     public enum PlatformResult { Completed, Cancelled, Unavailable, Failed }
-    public sealed class LeaderboardEntry { public string PlayerId, DisplayName; public int Rank, ScoreMilliseconds; }
-    public sealed class ProductInfo { public string ProductId, Title, Price, CurrencyCode; }
+    [Serializable] public sealed class LeaderboardEntry { public string PlayerId, DisplayName; public int Rank, ScoreMilliseconds; }
+    [Serializable] public sealed class ProductInfo { public string ProductId, Title, Price, CurrencyCode, CurrencyImageUrl; }
     public interface IAuthorizationService { bool IsAuthorized { get; } void Request(Action<PlatformResult> closed); }
     public interface IAdsService { bool IsAvailable { get; } void ShowInterstitial(Action<PlatformResult> closed); }
     public interface IRewardedService { bool IsAvailable { get; } void ShowRewarded(string placementId, Action reward, Action<PlatformResult> closed); }

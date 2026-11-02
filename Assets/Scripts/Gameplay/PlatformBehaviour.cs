@@ -21,6 +21,26 @@ namespace FallingPlatformsSurvival
         private float countdownRemaining;
         private float recycleTimer;
         private Vector2 movementDelta;
+        private bool simulationEnabled = true;
+        private Vector2 frozenVelocity;
+        private float frozenAngularVelocity;
+        public bool SimulationEnabled => simulationEnabled;
+        // Rigidbody2D.simulated=false removes fixtures from queries; use authored geometry.
+        public Bounds WorldBounds
+        {
+            get
+            {
+                EnsureInitialized();
+                var center = transform.TransformPoint(boxCollider.offset);
+                var right = transform.TransformVector(new Vector3(boxCollider.size.x, 0, 0));
+                var up = transform.TransformVector(new Vector3(0, boxCollider.size.y, 0));
+                return new Bounds(center, new Vector3(Mathf.Abs(right.x) + Mathf.Abs(up.x),
+                    Mathf.Abs(right.y) + Mathf.Abs(up.y), .1f));
+            }
+        }
+        public bool IsSafeReviveSupport => CollapseState == PlatformCollapseState.Idle
+            && GetComponent<MovingPlatform>() == null && GetComponent<FragilePlatform>() == null
+            && GetComponent<SpringPlatform>() == null;
 
         public int PlatformId { get; private set; }
         public PlatformCollapseMode CollapseMode { get; private set; }
@@ -37,7 +57,7 @@ namespace FallingPlatformsSurvival
         {
             EnsureInitialized();
 
-            if (!gameObject.activeSelf)
+            if (!gameObject.activeSelf || !simulationEnabled || FallingPlatformsSurvival.Platform.PlatformServices.Lifecycle.IsPaused)
             {
                 return;
             }
@@ -87,6 +107,7 @@ namespace FallingPlatformsSurvival
             boxCollider.enabled = true;
 
             body.simulated = true;
+            simulationEnabled = true;
             body.bodyType = RigidbodyType2D.Kinematic;
             body.gravityScale = 0f;
             body.linearVelocity = Vector2.zero;
@@ -138,7 +159,21 @@ namespace FallingPlatformsSurvival
         public void SetSimulationEnabled(bool enabled)
         {
             EnsureInitialized();
-            body.simulated = enabled;
+            if (simulationEnabled == enabled) return;
+            simulationEnabled = enabled;
+            movementDelta = Vector2.zero;
+            if (!enabled)
+            {
+                frozenVelocity = body.linearVelocity;
+                frozenAngularVelocity = body.angularVelocity;
+                body.simulated = false;
+            }
+            else if (CollapseState != PlatformCollapseState.Recycling && CollapseState != PlatformCollapseState.Vanished)
+            {
+                body.simulated = true;
+                body.linearVelocity = frozenVelocity;
+                body.angularVelocity = frozenAngularVelocity;
+            }
         }
 
         public void RecycleImmediately()
@@ -147,6 +182,7 @@ namespace FallingPlatformsSurvival
             CollapseState = PlatformCollapseState.Recycling;
             movementDelta = Vector2.zero;
             body.simulated = false;
+            simulationEnabled = false;
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
             gameObject.SetActive(false);

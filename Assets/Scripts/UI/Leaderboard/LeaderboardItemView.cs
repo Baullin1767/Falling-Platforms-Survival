@@ -23,12 +23,14 @@ namespace UIModule.UI.Leaderboard
 
             if (playerNameText != null)
             {
-                playerNameText.text = entry.playerName;
+                playerNameText.richText = false;
+                playerNameText.overflowMode = TextOverflowModes.Ellipsis;
+                playerNameText.text = string.IsNullOrWhiteSpace(entry.playerName) || entry.playerName == "anonymous" ? "Anonymous" : entry.playerName;
             }
 
             if (scoreText != null)
             {
-                scoreText.text = entry.score.ToString();
+                scoreText.text = FallingPlatformsSurvival.Platform.SurvivalScore.Format(entry.score);
             }
         }
     }
