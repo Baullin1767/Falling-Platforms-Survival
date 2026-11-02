@@ -76,3 +76,4 @@ crashlytics-build.properties
 /.utmp
 /.claude
 /.Archives
+/.itch-signing/
