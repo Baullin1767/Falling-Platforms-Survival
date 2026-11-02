@@ -773,7 +773,7 @@ PlayerSettings:
   webGLDebugSymbols: 0
   webGLEmscriptenArgs: 
   webGLModulesDirectory: 
-  webGLTemplate: PROJECT:YandexGames
+  webGLTemplate: APPLICATION:Default
   webGLAnalyzeBuildSize: 0
   webGLUseEmbeddedResources: 0
   webGLCompressionFormat: 0
@@ -794,17 +794,17 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    LinuxHeadlessSimulation: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    Nintendo Switch: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    PS4: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    PS5: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    Standalone: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    WebGL: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    Windows Store Apps: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    XboxOne: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    iPhone: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
-    tvOS: PLUGIN_YG_2;YandexGamesPlatform_yg;TMP_YG2;NJSON_YG2;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Payments_yg;RewardedAdv_yg;Storage_yg
+    Android:
+    LinuxHeadlessSimulation:
+    Nintendo Switch:
+    PS4:
+    PS5:
+    Standalone:
+    WebGL:
+    Windows Store Apps:
+    XboxOne:
+    iPhone:
+    tvOS:
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

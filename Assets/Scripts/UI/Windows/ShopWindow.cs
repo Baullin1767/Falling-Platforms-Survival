@@ -122,7 +122,11 @@ namespace UIModule.UI.Windows
                 : state == PurchasesState.Ready ? "Permanent color variants. Appearance only."
                 : "Purchases unavailable. Refresh to retry.";
             bool busy = PlatformServices.Requests.IsBusy || PlatformServices.Requests.HasInFlightTransport;
-            if (retryButton != null) retryButton.interactable = PlatformServices.Profile.CanWrite && !busy && !loading && state != PurchasesState.Restoring && state != PurchasesState.Checking;
+            if (retryButton != null)
+            {
+                retryButton.gameObject.SetActive(payments != null);
+                retryButton.interactable = PlatformServices.Profile.CanWrite && !busy && !loading && state != PurchasesState.Restoring && state != PurchasesState.Checking;
+            }
             var skins = skinService.GetAllSkins();
             for (int i = 0; i < spawnedItems.Count; i++)
             {

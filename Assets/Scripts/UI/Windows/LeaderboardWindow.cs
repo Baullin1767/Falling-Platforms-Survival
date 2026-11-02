@@ -102,10 +102,12 @@ namespace UIModule.UI.Windows
         private void RefreshPersonal()
         {
             bool guest = PlatformServices.Authorization == null || !PlatformServices.Authorization.IsAuthorized;
-            if (guestText != null) guestText.text = guest ? "Guest: sign in to publish your record." : "First life only. Revive time is excluded.";
+            if (guestText != null) guestText.text = PlatformServices.Authorization == null
+                ? "Your record is saved on this device."
+                : guest ? "Guest: sign in to publish your record." : "First life only. Revive time is excluded.";
             if (signInButton != null)
             {
-                signInButton.gameObject.SetActive(guest);
+                signInButton.gameObject.SetActive(guest && PlatformServices.Authorization != null);
                 signInButton.interactable = !signingIn && PlatformServices.Profile.State != ProfileState.Loading
                     && !PlatformServices.Requests.IsBusy && !PlatformServices.Requests.HasInFlightTransport;
             }
