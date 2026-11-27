@@ -30,7 +30,7 @@ namespace UIModule.UI.Leaderboard
 
             if (scoreText != null)
             {
-                scoreText.text = FallingPlatformsSurvival.Platform.SurvivalScore.Format(entry.score);
+                scoreText.text = Mathf.Max(0, entry.score) + " platforms";
             }
         }
     }

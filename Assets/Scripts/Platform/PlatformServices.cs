@@ -14,6 +14,7 @@ namespace FallingPlatformsSurvival.Platform
         public string selectedSkinId = "default";
         public List<string> ownedSkinIds = new List<string>();
         public int bestSurvivalMilliseconds;
+        public int bestPlatformsPassed;
         public bool legacySelectionMigrated;
     }
 
@@ -54,6 +55,7 @@ namespace FallingPlatformsSurvival.Platform
             profile.schemaVersion = 1;
             profile.ownedSkinIds ??= new List<string>();
             profile.bestSurvivalMilliseconds = Math.Max(0, profile.bestSurvivalMilliseconds);
+            profile.bestPlatformsPassed = Math.Max(0, profile.bestPlatformsPassed);
             if (!profile.legacySelectionMigrated)
             {
                 // Frozen mapping from the pre-YG catalog; never use a reordered live catalog.
@@ -91,6 +93,13 @@ namespace FallingPlatformsSurvival.Platform
         {
             if (!CanWrite || milliseconds <= profile.bestSurvivalMilliseconds) return false;
             profile.bestSurvivalMilliseconds = milliseconds;
+            Commit();
+            return true;
+        }
+        public bool RecordBestPlatforms(int count)
+        {
+            if (!CanWrite || count <= profile.bestPlatformsPassed) return false;
+            profile.bestPlatformsPassed = count;
             Commit();
             return true;
         }

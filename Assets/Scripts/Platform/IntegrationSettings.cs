@@ -11,8 +11,8 @@ namespace FallingPlatformsSurvival.Platform
         [Min(0)] public float interstitialInterval = 60;
         [Min(0)] public float firstInterstitialDelay = 60;
         public bool rewardedEnabled = true;
-        [Tooltip("Numeric leaderboard, descending; score in milliseconds, decimal offset 3.")]
-        public string leaderboardName = "survival_time_ms";
+        [Tooltip("Numeric leaderboard, descending; unique platforms landed on, no decimal offset.")]
+        public string leaderboardName = "platforms_passed";
         public SkinDatabaseSO skinDatabase;
         public static IntegrationSettings Current => Resources.Load<IntegrationSettings>("PlatformIntegration");
 

@@ -97,7 +97,9 @@ namespace FallingPlatformsSurvival.Tests
             previous = PlatformServices.Rewarded; service = new FakeRewarded(); PlatformServices.Rewarded = service;
             game = UnityEngine.Object.FindFirstObjectByType<GameManager>(); game.RestartRun();
             PlatformServices.Profile.Load(new PlayerProfile(), _ => {});
-            Set(game, "elapsedSurvivalTime", 10f); game.HandlePlayerDeath();
+            Set(game, "elapsedSurvivalTime", 10f);
+            Set(game, "<PlatformsPassed>k__BackingField", 3);
+            game.HandlePlayerDeath();
         }
         [TearDown] public void Cleanup()
         {
@@ -105,7 +107,7 @@ namespace FallingPlatformsSurvival.Tests
             PlatformServices.Rewarded = previous;
             PlatformServices.Lifecycle.Set(PlatformServices.Lifecycle.Reasons, false);
         }
-        [Test] public void RevivePreservesTimeWorldAndOnlyFirstLifeImprovesProfile()
+        [Test] public void RevivePreservesScoreAndWorldAndOnlyFirstLifeImprovesProfile()
         {
             var manager = UnityEngine.Object.FindFirstObjectByType<PlatformManager>();
             var generator = typeof(PlatformManager).GetField("nextSpawnY", Private).GetValue(manager);
@@ -121,8 +123,11 @@ namespace FallingPlatformsSurvival.Tests
             Assert.That(game.ElapsedSurvivalTime, Is.EqualTo(10)); Assert.That(game.RunId, Is.EqualTo(run));
             Assert.That(game.GetRuntimeSnapshot().Player.IsAlive, Is.True);
             Assert.That(typeof(PlatformManager).GetField("nextSpawnY", Private).GetValue(manager), Is.EqualTo(generator));
+            Assert.That(game.PlatformsPassed, Is.EqualTo(3));
+            Set(game, "<PlatformsPassed>k__BackingField", 8);
             Set(game, "elapsedSurvivalTime", 50f); game.HandlePlayerDeath(); game.RequestRewardedRevive();
-            Assert.That(PlatformServices.Profile.Snapshot.bestSurvivalMilliseconds, Is.EqualTo(10000));
+            Assert.That(PlatformServices.Profile.Snapshot.bestPlatformsPassed, Is.EqualTo(3));
+            Assert.That(PlatformServices.Profile.Snapshot.bestSurvivalMilliseconds, Is.Zero);
             Assert.That(service.Calls, Is.EqualTo(1)); Assert.That(game.ReviveUsed, Is.True);
             game.RestartRun(); Assert.That(game.ReviveUsed, Is.False); Assert.That(game.RunId, Is.GreaterThan(run));
         }

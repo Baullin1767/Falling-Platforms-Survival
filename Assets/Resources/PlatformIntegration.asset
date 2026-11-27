@@ -16,5 +16,5 @@ MonoBehaviour:
   interstitialInterval: 60
   firstInterstitialDelay: 60
   rewardedEnabled: 1
-  leaderboardName: survival_time_ms
+  leaderboardName: platforms_passed
   skinDatabase: {fileID: 11400000, guid: 7f585fe80eccb324990545fef258e29c, type: 2}

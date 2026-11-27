@@ -104,7 +104,7 @@ namespace UIModule.UI.Windows
             bool guest = PlatformServices.Authorization == null || !PlatformServices.Authorization.IsAuthorized;
             if (guestText != null) guestText.text = PlatformServices.Authorization == null
                 ? "Your record is saved on this device."
-                : guest ? "Guest: sign in to publish your record." : "First life only. Revive time is excluded.";
+                : guest ? "Guest: sign in to publish your record." : "Platforms from your first life only.";
             if (signInButton != null)
             {
                 signInButton.gameObject.SetActive(guest && PlatformServices.Authorization != null);
@@ -115,7 +115,7 @@ namespace UIModule.UI.Windows
                 LeaderboardSyncState.Confirmed => "confirmed", LeaderboardSyncState.Pending => "pending upload",
                 LeaderboardSyncState.Failed => "upload unconfirmed - retry", _ => "waiting for profile"
             };
-            if (personalBestText != null) personalBestText.text = "Your best: " + SurvivalScore.Format(PlatformServices.Profile.Snapshot.bestSurvivalMilliseconds) + "\n" + state;
+            if (personalBestText != null) personalBestText.text = "Your best: " + PlatformServices.Profile.Snapshot.bestPlatformsPassed + " platforms\n" + state;
         }
         private void SignIn()
         {

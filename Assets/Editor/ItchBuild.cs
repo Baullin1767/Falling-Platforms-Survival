@@ -8,6 +8,51 @@ using UnityEngine;
 
 public static class ItchBuild
 {
+    [MenuItem("Tools/Falling Platforms/Capture release previews")]
+    public static void Preview()
+    {
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/GameScene.unity");
+        var game = UnityEngine.Object.FindAnyObjectByType<FallingPlatformsSurvival.GameManager>();
+        game.RestartRun();
+        Physics2D.SyncTransforms();
+        var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+        var camera = Camera.main;
+        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+        canvas.worldCamera = camera;
+        canvas.planeDistance = 1;
+        canvas.sortingOrder = 32760;
+        Directory.CreateDirectory("Builds/Previews");
+        Capture("Builds/Previews/gameplay.png");
+        game.HandlePlayerDeath();
+        Capture("Builds/Previews/game-over.png");
+
+        void Capture(string path)
+        {
+            var target = new RenderTexture(960, 640, 24);
+            var previous = RenderTexture.active;
+            camera.targetTexture = target;
+            Canvas.ForceUpdateCanvases();
+            camera.Render();
+            RenderTexture.active = target;
+            var texture = new Texture2D(960, 640, TextureFormat.RGB24, false);
+            texture.ReadPixels(new Rect(0, 0, 960, 640), 0, 0);
+            texture.Apply();
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            camera.targetTexture = null;
+            RenderTexture.active = previous;
+            UnityEngine.Object.DestroyImmediate(texture);
+            UnityEngine.Object.DestroyImmediate(target);
+        }
+        // Restore the authored scene before building; previews never persist runtime objects.
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/MainMenuScene.unity");
+    }
+
+    public static void PreviewAndWebGL()
+    {
+        Preview();
+        WebGL();
+    }
+
     [MenuItem("Tools/Falling Platforms/Build itch WebGL")]
     public static void WebGL()
     {
@@ -20,6 +65,7 @@ public static class ItchBuild
         var compression = PlayerSettings.WebGL.compressionFormat;
         try
         {
+            PlayerSettings.bundleVersion = "1.2.0";
             PlayerSettings.WebGL.template = "APPLICATION:Default";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -56,8 +102,8 @@ public static class ItchBuild
         Directory.CreateDirectory(directory);
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.toxicpandajump.umd");
         PlayerSettings.productName = "Toxic Panda Jump";
-        PlayerSettings.bundleVersion = "1.1.0";
-        PlayerSettings.Android.bundleVersionCode = 2;
+        PlayerSettings.bundleVersion = "1.2.0";
+        PlayerSettings.Android.bundleVersionCode = 3;
         PlayerSettings.Android.useCustomKeystore = true;
         PlayerSettings.Android.keystoreName = Path.GetFullPath(".itch-signing/itch-release.jks");
         PlayerSettings.Android.keyaliasName = "itch-release";
@@ -69,7 +115,7 @@ public static class ItchBuild
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = Path.Combine(directory, "Toxic-Panda-Jump-1.1.0.apk"),
+                locationPathName = Path.Combine(directory, "Toxic-Panda-Jump-1.2.0.apk"),
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             });

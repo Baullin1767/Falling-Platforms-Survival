@@ -23,6 +23,7 @@ namespace FallingPlatformsSurvival
 
         private GameRunState runState = GameRunState.Waiting;
         private float elapsedSurvivalTime;
+        public int PlatformsPassed { get; private set; }
         private bool transitionPending, transitionReady, transitionToMenu;
         private int transitionVersion, transitionFrame = -1;
         private int runId, reviveVersion, countdownFrame;
@@ -88,7 +89,7 @@ namespace FallingPlatformsSurvival
             if (runState == GameRunState.Playing)
             {
                 if (!PlatformServices.Lifecycle.IsPaused) elapsedSurvivalTime += Time.deltaTime;
-                uiManager.UpdateTimer(elapsedSurvivalTime);
+                uiManager.UpdateScore(PlatformsPassed);
                 return;
             }
 
@@ -115,6 +116,7 @@ namespace FallingPlatformsSurvival
 
             runState = GameRunState.Waiting;
             elapsedSurvivalTime = 0f;
+            PlatformsPassed = 0;
 
             platformManager.SetPlayer(playerController);
             platformManager.SetSimulationActive(true);
@@ -131,7 +133,7 @@ namespace FallingPlatformsSurvival
             deathZoneFollower.SnapToTarget();
 
             uiManager.Bind(this, playerController);
-            uiManager.ShowGameplay(elapsedSurvivalTime);
+            uiManager.ShowGameplay(PlatformsPassed);
 
             runState = GameRunState.Playing;
             _infiniteVerticalBackground?.ResetBG();
@@ -152,14 +154,13 @@ namespace FallingPlatformsSurvival
             {
                 firstLifeRecorded = true;
                 firstLifeTime = elapsedSurvivalTime;
-                var milliseconds = SurvivalScore.FromSeconds(firstLifeTime);
-                PlatformServices.Profile.RecordBest(milliseconds);
-                CompetitiveRunEnded?.Invoke(milliseconds);
+                PlatformServices.Profile.RecordBestPlatforms(PlatformsPassed);
+                CompetitiveRunEnded?.Invoke(PlatformsPassed);
             }
             playerController.HandleDeath();
             platformManager.SetSimulationActive(false);
             cameraFollow.FollowingEnabled = false;
-            uiManager.ShowGameOver(elapsedSurvivalTime);
+            uiManager.ShowGameOver(PlatformsPassed);
         }
 
         public void RequestRewardedRevive()
@@ -239,7 +240,7 @@ namespace FallingPlatformsSurvival
             PlatformServices.Lifecycle.Set(PauseReason.Revive, false);
             PlatformServices.Lifecycle.GameplayActive = true;
             uiManager.SetTransitionPending(false);
-            uiManager.ShowGameplay(elapsedSurvivalTime);
+            uiManager.ShowGameplay(PlatformsPassed);
         }
         private void InvalidateRevive()
         {
@@ -274,6 +275,14 @@ namespace FallingPlatformsSurvival
             {
                 throw new MissingComponentException("Player prefab must include a PlayerController component.");
             }
+            playerController.PlatformLanded += HandlePlatformLanded;
+        }
+
+        private void HandlePlatformLanded(PlatformBehaviour platform)
+        {
+            if (runState != GameRunState.Playing || PlatformServices.Lifecycle.IsPaused || !platform.TryScoreLanding()) return;
+            PlatformsPassed++;
+            uiManager.UpdateScore(PlatformsPassed);
         }
 
         private void ValidateConfiguration()

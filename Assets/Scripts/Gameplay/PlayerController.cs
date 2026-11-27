@@ -42,6 +42,7 @@ namespace FallingPlatformsSurvival
         private bool isAlive = true;
 
         public PlatformBehaviour CurrentPlatform { get; private set; }
+        public event Action<PlatformBehaviour> PlatformLanded;
         public bool IsGrounded => isGrounded;
         public bool IsAlive => isAlive;
         public bool HasBufferedJump => Time.time - lastJumpPressedTime <= jumpBufferSeconds;
@@ -341,6 +342,7 @@ namespace FallingPlatformsSurvival
                 if (CurrentPlatform != groundedPlatform)
                 {
                     CurrentPlatform = groundedPlatform;
+                    if (CurrentPlatform != null) PlatformLanded?.Invoke(CurrentPlatform);
                     CurrentPlatform?.NotifyPlayerLanded(this);
                 }
             }

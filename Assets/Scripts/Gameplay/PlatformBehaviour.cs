@@ -15,6 +15,13 @@ namespace FallingPlatformsSurvival
         private BoxCollider2D boxCollider;
         private Rigidbody2D body;
         private bool initialized;
+        private bool scoredThisActivation;
+        public bool TryScoreLanding()
+        {
+            if (scoredThisActivation || !gameObject.activeInHierarchy) return false;
+            scoredThisActivation = true;
+            return true;
+        }
         private IPlatformLandingResponder[] landingResponders;
 
         private float collapseDelay;
@@ -94,6 +101,7 @@ namespace FallingPlatformsSurvival
             EnsureInitialized();
 
             collapseDelay = timerSeconds;
+            scoredThisActivation = false;
             countdownRemaining = timerSeconds;
             CollapseMode = Random.value <= fallWeight ? PlatformCollapseMode.Fall : PlatformCollapseMode.Vanish;
             CollapseState = PlatformCollapseState.Idle;

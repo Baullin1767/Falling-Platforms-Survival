@@ -1,0 +1,42 @@
+{
+  "mode": "built-in image_gen",
+  "transparent_background": true,
+  "assets": [
+    {
+      "key": "start-en",
+      "path": "Assets/ArtN/UI/En/StartBotton.png",
+      "prompt": "Create a replacement for the reference START lettering game UI sprite. Exact text START. Keep huge bold angular cracked graffiti letters, pale yellow top to electric green bottom, dark outlines, a few paint drips and sparse halftone flecks. Same centered composition and generous transparent margins as reference. Only isolated lettering, transparent outside and inside letter holes. No solid backdrop, no rectangular plate, no checkerboard.",
+      "source": "C:\\Users\\alexs\\.codex\\generated_images\\01a16d28-b70a-7661-96ef-2d8d0aa121ef\\exec-04f4e14a-a5b6-4840-8954-193f3e7c98cb.png"
+    },
+    {
+      "key": "start-ru",
+      "path": "Assets/ArtN/UI/Ru/start btn.png",
+      "prompt": "Create a replacement for the reference Russian start lettering game UI sprite. Exact Cyrillic text СТАРТ. Keep huge bold angular cracked graffiti letters, pale yellow top to electric green bottom, dark outlines, a few paint drips and sparse halftone flecks. Same centered composition and generous transparent margins as reference. Only isolated lettering, transparent outside and inside letter holes. No solid backdrop, no rectangular plate, no checkerboard.",
+      "source": "C:\\Users\\alexs\\.codex\\generated_images\\01a16d28-b70a-7661-96ef-2d8d0aa121ef\\exec-88110162-8866-42a4-92e4-4ae267645e0f.png"
+    },
+    {
+      "key": "restart-en",
+      "path": "Assets/ArtN/UI/En/button restart.png",
+      "prompt": "Redraw reference as clean transparent game UI sprite, exact text RESTART. Preserve horizontal slightly slanted bold chunky graffiti, neon yellow-green gradient, black contour hugging the lettering, top and bottom underline strokes, subtle grunge and green paint drips. Center with transparent margins like reference. Entire area outside silhouette truly transparent, counters transparent. No white background, no rectangular background, no checkerboard.",
+      "source": "C:\\Users\\alexs\\.codex\\generated_images\\01a16d28-b70a-7661-96ef-2d8d0aa121ef\\exec-63ab29fb-d19f-46f3-8fd0-315bcee9e932.png"
+    },
+    {
+      "key": "restart-ru",
+      "path": "Assets/ArtN/UI/Ru/restart btn.png",
+      "prompt": "Redraw reference as clean transparent game UI sprite, exact Cyrillic text ЗАНОВО. Preserve horizontal slightly slanted bold chunky graffiti, neon yellow-green gradient, black contour hugging the lettering, top and bottom underline strokes, subtle grunge and green paint drips. Center with transparent margins like reference. Entire area outside silhouette truly transparent, counters transparent. No white background, no rectangular background, no checkerboard.",
+      "source": "C:\\Users\\alexs\\.codex\\generated_images\\01a16d28-b70a-7661-96ef-2d8d0aa121ef\\exec-46cab472-1ccc-4f64-8b90-108270ffa59e.png"
+    },
+    {
+      "key": "panel",
+      "path": "Assets/ArtN/UI/UIbg.png",
+      "prompt": "Redraw reference neon green grunge game UI panel as isolated transparent PNG. Wide rectangular frame with clipped corners, acidic lime rim, cracks, fine sparse paint drips and restrained halftone grunge. Retain dark charcoal panel interior for readable live UI text; this interior is part of the panel. Everything OUTSIDE the clipped rectangular silhouette and drips must be truly transparent, no black outer rectangle or glow rectangle. No text. Match reference proportions and margins.",
+      "source": "C:\\Users\\alexs\\.codex\\generated_images\\01a16d28-b70a-7661-96ef-2d8d0aa121ef\\exec-5ad6790c-cc06-4243-8203-3c2d54f9b40b.png"
+    },
+    {
+      "key": "score-frame",
+      "path": "Assets/ArtN/UI/score border.png",
+      "prompt": "Redraw reference square game UI frame as transparent PNG. Acidic neon lime double rounded-square stroke, black thick grunge under-stroke, sparse spray flecks, small cracks and paint drips. Center square frame in landscape canvas similar reference. BOTH empty center and all exterior must be truly transparent, no pale green square, no white background, no checkerboard. No text. Preserve bold readable border.",
+      "source": "C:\\Users\\alexs\\.codex\\generated_images\\01a16d28-b70a-7661-96ef-2d8d0aa121ef\\exec-0622c34b-16cd-4234-a466-ce440485fc81.png"
+    }
+  ]
+}

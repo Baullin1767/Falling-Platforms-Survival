@@ -1,5 +1,21 @@
 # Toxic Panda Jump — itch.io release
 
+## Current release: 1.2.0 (18 November 2026)
+
+Published WebGL and `Builds/Itch-Android/Toxic-Panda-Jump-1.2.0.apk` on the existing project page. Android version code: 3; package: `com.toxicpandajump.umd`; Android 8.0+, ARM64. The signing certificate matches 1.1.0. The old APKs are hidden and retained for recovery.
+
+Devlog: https://baullin.itch.io/toxic-panda-jump/devlog/1787299/update-120-every-platform-counts . Both new release files are attached. Download instructions reference 1.2.0.
+
+Score now counts the first landing on each newly activated platform, including special platforms. Repeated landings and starting ground do not score. `bestPlatformsPassed` is saved separately from the retained legacy time record; skins and existing profile data are preserved. HUD, loss overlay and personal record use platform counts. The loss overlay has bamboo frames and visible English action labels; touch controls are smaller.
+
+Validation: 107/107 EditMode tests passed. Both release builds succeeded. WebGL launch, gameplay UI, jump, loss overlay and restart were checked in a browser; the hosted itch.io build also launches and displays the new HUD and controls. APK signature, package, version, minimum SDK and ABI were verified; no physical Android device test was performed. Release builds and tests ran in an isolated project under `output/itch-1.2.0/project`.
+
+WebGL ZIP SHA-256: `8dc76c0603b66a013bbf132acd754c9ae7a27fe3d3e965155e8b32824de58949`.
+
+Android APK SHA-256: `30334a53e62eb80461e90ae07e6a009b25cb13e53e47b7da20ec185343966e5d`.
+
+The sections below retain the original 1.1.0 release history. The build menu now produces Android 1.2.0.
+
 Branch: `codex/itch`.
 
 Existing public page: https://baullin.itch.io/toxic-panda-jump (project ID 4728300). Keep its existing title, description, artwork, and $0-or-donate pricing when updating.

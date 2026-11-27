@@ -105,11 +105,11 @@ namespace FallingPlatformsSurvival
             jumpButton.Bind(() => playerController?.QueueJumpPress());
         }
 
-        public void ShowGameplay(float elapsedTime)
+        public void ShowGameplay(int platforms)
         {
             EnsureConfigured();
 
-            UpdateTimer(elapsedTime);
+            UpdateScore(platforms);
             controlsText.text = "Touch: Left / Right / Jump    Keyboard/Gamepad: A/D or arrows, Space / South Button";
             gameOverPanel.SetActive(false);
             HideReviveCountdown();
@@ -122,21 +122,24 @@ namespace FallingPlatformsSurvival
             }
         }
 
-        public void UpdateTimer(float elapsedTime)
+        public void UpdateScore(int platforms)
         {
             EnsureConfigured();
-            timerText.text = "Survival Time  " + FallingPlatformsSurvival.Platform.SurvivalScore.Format(FallingPlatformsSurvival.Platform.SurvivalScore.FromSeconds(elapsedTime));
+            timerText.text = "PLATFORMS\n" + platforms;
         }
 
-        public void ShowGameOver(float elapsedTime)
+        public void ShowGameOver(int platforms)
         {
             EnsureConfigured();
 
-            UpdateTimer(elapsedTime);
-            finalTimeText.text = "Final Time  " + FallingPlatformsSurvival.Platform.SurvivalScore.Format(FallingPlatformsSurvival.Platform.SurvivalScore.FromSeconds(elapsedTime));
+            UpdateScore(platforms);
+            finalTimeText.text = "PLATFORMS  " + platforms + "\nBEST  " + FallingPlatformsSurvival.Platform.PlatformServices.Profile.Snapshot.bestPlatformsPassed;
             restartHintText.text = ToxicLossPhrases[Random.Range(0, ToxicLossPhrases.Length)];
             SetTouchControlsActive(false);
             gameOverPanel.SetActive(true);
+            bool hasRevive = FallingPlatformsSurvival.Platform.PlatformServices.Rewarded != null;
+            if (continueRewardedButton != null) continueRewardedButton.gameObject.SetActive(hasRevive);
+            if (reviveStatusText != null) reviveStatusText.gameObject.SetActive(hasRevive);
             if (reviveStatusText != null) reviveStatusText.text = gameManager != null && gameManager.ReviveUsed
                 ? "Продолжение использовано" : "Один раз за забег · Рейтинг учитывает первую жизнь";
 
@@ -175,7 +178,93 @@ namespace FallingPlatformsSurvival
                 throw new MissingReferenceException("UIManager requires an EventSystem in the scene.");
             }
 
+            ApplyVisualStyle();
             isConfigured = true;
+        }
+
+        // Keep all loss actions on the same authored bamboo skin as the HUD.
+        private void ApplyVisualStyle()
+        {
+            var frame = moveLeftButton.GetComponent<Image>();
+            var card = finalTimeText.transform.parent.GetComponent<Image>();
+            card.sprite = frame.sprite;
+            card.type = Image.Type.Sliced;
+            card.pixelsPerUnitMultiplier = 4;
+            card.color = Color.white;
+            Place(card.rectTransform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(720, 620));
+            var title = card.transform.Find("GameOverTitle").GetComponent<Text>();
+            StyleText(title, "GAME OVER", 50);
+            Place(title.rectTransform, new Vector2(.5f, .5f), new Vector2(0, 210), new Vector2(580, 70));
+            StyleText(finalTimeText, "PLATFORMS  0\nBEST  0", 32);
+            Place(finalTimeText.rectTransform, new Vector2(.5f, .5f), new Vector2(0, 110), new Vector2(580, 100));
+            restartHintText.fontSize = 30;
+            restartHintText.enableAutoSizing = true;
+            restartHintText.fontSizeMin = 20;
+            restartHintText.fontSizeMax = 30;
+            Place(restartHintText.rectTransform, new Vector2(.5f, .5f), new Vector2(0, 10), new Vector2(570, 70));
+            StyleAction(restartButton, "RETRY", frame);
+            StyleAction(mainMenuButton, "MAIN MENU", frame);
+            Place((RectTransform)restartButton.transform, new Vector2(.5f, .5f), new Vector2(0, -100), new Vector2(550, 100));
+            Place((RectTransform)mainMenuButton.transform, new Vector2(.5f, .5f), new Vector2(0, -210), new Vector2(550, 100));
+
+            var layout = moveLeftButton.transform.parent.GetComponent<HorizontalLayoutGroup>();
+            layout.enabled = false;
+            Place((RectTransform)layout.transform, new Vector2(.5f, 0), new Vector2(0, 28), new Vector2(1800, 150));
+            Place((RectTransform)moveLeftButton.transform, new Vector2(0, 0), new Vector2(165, 0), new Vector2(260, 145));
+            Place((RectTransform)moveRightButton.transform, new Vector2(0, 0), new Vector2(445, 0), new Vector2(260, 145));
+            Place((RectTransform)jumpButton.transform, new Vector2(1, 0), new Vector2(-185, 0), new Vector2(300, 145));
+            foreach (var label in layout.GetComponentsInChildren<TMP_Text>(true)) label.fontSize = 38;
+            foreach (var image in layout.GetComponentsInChildren<Image>(true)) image.pixelsPerUnitMultiplier = 4;
+        }
+
+        private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = new Vector2(.5f, 0);
+            if (anchor.y > 0) rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        private void StyleText(Text label, string text, int size)
+        {
+            // Legacy UI text needs a runtime font in WebGL; editor-only Arial references render blank.
+            label.font = controlsText.font != null ? controlsText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.text = text;
+            label.fontSize = size;
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = Color.black;
+            label.raycastTarget = false;
+        }
+
+        private void StyleAction(Button button, string text, Image frame)
+        {
+            var image = button.GetComponent<Image>();
+            image.sprite = frame.sprite;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 8;
+            image.color = Color.white;
+            foreach (var old in button.GetComponentsInChildren<Text>(true)) old.gameObject.SetActive(false);
+            var label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label == null)
+            {
+                var go = new GameObject("ActionText", typeof(RectTransform));
+                go.transform.SetParent(button.transform, false);
+                label = go.AddComponent<TextMeshProUGUI>();
+            }
+            label.gameObject.SetActive(true);
+            label.font = timerText.font;
+            label.text = text;
+            label.fontSize = 38;
+            label.color = Color.black;
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
+            var rect = label.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(30, 12);
+            rect.offsetMax = new Vector2(-30, -12);
         }
 
         private void SetTouchControlsActive(bool active)

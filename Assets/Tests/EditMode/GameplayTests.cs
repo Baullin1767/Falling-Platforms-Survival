@@ -27,6 +27,24 @@ namespace FallingPlatformsSurvival.Tests
         }
 
         [Test]
+        public void PlatformScore_DeduplicatesLandingsStopsAtDeathAndResetsOnRestart()
+        {
+            var manager = FindRequired<GameManager>();
+            manager.RestartRun();
+            var platform = Object.FindAnyObjectByType<PlatformBehaviour>();
+            var landed = typeof(GameManager).GetMethod("HandlePlatformLanded", BindingFlags.Instance | BindingFlags.NonPublic);
+            landed.Invoke(manager, new object[] { platform });
+            landed.Invoke(manager, new object[] { platform });
+            Assert.That(manager.PlatformsPassed, Is.EqualTo(1));
+            manager.HandlePlayerDeath();
+            landed.Invoke(manager, new object[] { platform });
+            Assert.That(manager.PlatformsPassed, Is.EqualTo(1));
+            Assert.That(GameObject.Find("ActionText"), Is.Not.Null);
+            manager.RestartRun();
+            Assert.That(manager.PlatformsPassed, Is.Zero);
+        }
+
+        [Test]
         public void PlayerControllerTouchInput_TracksDirectionsAndJumpBuffer()
         {
             var playerObject = new GameObject("Player");

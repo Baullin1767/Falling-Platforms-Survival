@@ -1,0 +1,44 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.5/staging' branch; Version is '6000.5.10f1 (3bd4f66ad299) revision 3921142'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-alexs" at "2026-11-02T11:19:02.2480828Z"
+OS: 'Windows 11  (10.0.26300) ProfessionalWorkstation' Language: 'en' Physical Memory: 31860 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-02T11:19:02Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 21368, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              36b6ba02f7254dc59ec548f42d3eb19f
+  Correlation Id:          9d8ba3cfa8ab466f78d67261eb68210a
+  External correlation Id: 2383477035108114550
+  Machine Id:              W1hdC+rYF/vM8toEMdHzPgkniRA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-alexs" (connect: 0.00s, validation: 0.00s, handshake: 0.04s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-alexs-notifications" at "2026-11-02T11:19:02.289586Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 10170500405525-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Module] Licensing Background thread has ended after 0.04s
+
+COMMAND LINE ARGUMENTS:
+D:\Unity\Editors\6000.5.10f1\Editor\Unity.exe
+-batchmode
+-nographics
+-projectPath
+D:/Unity/_Projects/Falling-Platforms-Survival
+-runTests
+-testPlatform
+EditMode
+-testResults
+D:/Unity/_Projects/Falling-Platforms-Survival/output/platform-split/editmode-results.xml
+-logFile
+D:/Unity/_Projects/Falling-Platforms-Survival/output/platform-split/unity-tests.log
+Successfully changed project path to: D:/Unity/_Projects/Falling-Platforms-Survival
+D:/Unity/_Projects/Falling-Platforms-Survival
+Exiting without the bug reporter. Application will terminate with return code 1

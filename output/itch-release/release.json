@@ -1,0 +1,24 @@
+{
+  "page": "https://baullin.itch.io/toxic-panda-jump",
+  "devlog": "https://baullin.itch.io/toxic-panda-jump/devlog/1747206/november-update-browser-play-and-android-110",
+  "android_version": "1.1.0",
+  "android_version_code": 2,
+  "android_min_sdk": 26,
+  "android_abi": "arm64-v8a",
+  "signature_verified": true,
+  "browser_launch_and_jump_verified": true,
+  "android_device_tested": false,
+  "pricing": "$0 or donate",
+  "artifacts": [
+    {
+      "path": "Builds/Falling-Platforms-Survival-itch-WebGL.zip",
+      "size": 28914923,
+      "sha256": "d9ba61a4920172cb1a40a99c4bda878642a98c1eb262bdd666b12d9f2b97b754"
+    },
+    {
+      "path": "Builds/Itch-Android/Toxic-Panda-Jump-1.1.0.apk",
+      "size": 46580742,
+      "sha256": "a56370f1da4c9046411c9451c3fdbe47f9d92cd90877b877252619d44aef5553"
+    }
+  ]
+}
